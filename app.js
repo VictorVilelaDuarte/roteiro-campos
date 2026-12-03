@@ -27,7 +27,7 @@
     const known = new Set(PLACES.map(p => p.id));
     const order = (s.order || []).filter(id => known.has(id));
     PLACES.forEach(p => { if (!order.includes(p.id)) order.push(p.id); });
-    return { order, status: s.status || {}, notes: s.notes || {}, filter: s.filter || 'all', sort: s.sort || 'mine' };
+    return { order, status: s.status || {}, notes: s.notes || {}, filter: s.filter || 'all', sort: ['mine', 'region', 'cat'].includes(s.sort) ? s.sort : 'mine' };
   }
   let state = load();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { /* sem espaço ou modo privado */ } }
@@ -47,7 +47,6 @@
     return { big: `${road.toFixed(road < 10 ? 1 : 0).replace('.', ',')} km`, small: `~${Math.max(3, Math.round(road * 2.2 + 2))} min de carro` };
   }
   const mapsUrl = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.maps);
-  const money = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 
   function photoHTML(p, i, cls = '') {
     const src = p.photos[i];
@@ -76,23 +75,15 @@
   // ---------- resumo ----------
   function renderSummary() {
     const c = { yes: 0, maybe: 0, no: 0 };
-    let total = 0, extras = 0;
-    PLACES.forEach(p => {
-      const s = state.status[p.id];
-      if (s) c[s]++;
-      if (s === 'yes') { total += p.priceValue; if (/à parte|\+/.test(p.price)) extras++; }
-    });
-    // passaporte Dreams House: 3 atrações pagas pelo preço do passaporte já cobrem a quarta
-    const dreams = ['casa-terror', 'museu-cera', 'miniland'].filter(id => state.status[id] === 'yes').length;
-    if (dreams === 3) total = total - 75 * 3 + 225;
+    PLACES.forEach(p => { const s = state.status[p.id]; if (s) c[s]++; });
     const pending = PLACES.length - c.yes - c.maybe - c.no;
     $('#summary').innerHTML = `
       <div class="stat"><b>${c.yes}</b><span>quero ir</span></div>
       <div class="stat"><b>${c.maybe}</b><span>talvez</span></div>
       <div class="stat"><b>${pending}</b><span>sem resposta</span></div>
-      <p class="total">${c.yes
-        ? `Ingressos do que é “quero ir”: <b>~${money(total)}</b> por pessoa · <b>~${money(total * 2)}</b> para os dois${extras ? ' (fora atividades cobradas à parte)' : ''}`
-        : 'Toque em 👍, 🤔 ou 👎 em cada lugar para montar o roteiro.'}</p>`;
+      <p class="total">${pending
+        ? 'Toque em 👍, 🤔 ou 👎 em cada lugar para montar o roteiro.'
+        : 'Tudo respondido! Toque em ↗ para mandar sua lista. 💌'}</p>`;
   }
 
   // ---------- filtros ----------
@@ -112,7 +103,6 @@
   function sorted() {
     const mine = id => state.order.indexOf(id);
     const list = PLACES.filter(p => matches(p, state.filter));
-    if (state.sort === 'price') return list.sort((a, b) => a.priceValue - b.priceValue || mine(a.id) - mine(b.id));
     if (state.sort === 'region') return list.sort((a, b) => a.region.localeCompare(b.region, 'pt') || mine(a.id) - mine(b.id));
     if (state.sort === 'cat') return list.sort((a, b) => a.cat.localeCompare(b.cat, 'pt') || mine(a.id) - mine(b.id));
     return list.sort((a, b) => mine(a.id) - mine(b.id));
@@ -137,7 +127,6 @@
         <div class="card-body">
           <h2 class="card-title">${p.emoji} ${esc(p.name)}</h2>
           <div class="meta"><span>📍 ${esc(p.region)}</span><span>📷 ${p.photos.length} fotos</span></div>
-          <p class="price">${esc(p.price)}</p>
           <p class="card-desc">${esc(p.desc)}</p>
         </div>
       </button>
@@ -158,7 +147,7 @@
       if (groupKey && p[groupKey] !== last) { last = p[groupKey]; html += `<h3 class="group-title">${esc(last)}</h3>`; }
       html += cardHTML(p, i, list);
     });
-    $('#list').innerHTML = html || `<div class="empty"><b>🌲</b>Nada por aqui ainda.</div>`;
+    $('#list').innerHTML = html || `<div class="empty"><b>🍂</b>Nada por aqui ainda.</div>`;
     $('#hint').textContent = state.sort === 'mine' && list.length > 1
       ? 'Use ▲ ▼ para colocar na ordem que você prefere. Toque no lugar para ver fotos e o que tem perto.'
       : 'Toque no lugar para ver fotos, detalhes e o que tem perto.';
@@ -197,7 +186,7 @@
     const sheet = $('#sheet'), inner = $('#sheetInner');
     const top = sheet.scrollTop;
     const near = nearby(p);
-    const st = s => s ? `<span class="st" style="color:${s === 'yes' ? 'var(--pine)' : s === 'maybe' ? '#9a6b06' : 'var(--no)'}">· ${STATUS[s].tag}</span>` : '';
+    const st = s => s ? `<span class="st" style="color:${s === 'yes' ? 'var(--wine)' : s === 'maybe' ? '#9a6b06' : 'var(--no)'}">· ${STATUS[s].tag}</span>` : '';
     inner.innerHTML = `
       <div class="gallery">
         <button class="back" data-close aria-label="Voltar">←</button>
@@ -210,12 +199,11 @@
         <div class="meta"><span>${esc(p.cat)}</span><span>📍 ${esc(p.region)}</span></div>
         <p class="lead">${esc(p.desc)}</p>
         <div class="facts">
-          <div class="fact"><span class="ic">🎟️</span><div><small>Quanto custa</small>${esc(p.price)}</div></div>
           <div class="fact"><span class="ic">🕒</span><div><small>Quando</small>${esc(p.hours)}</div></div>
         </div>
         ${p.tips && p.tips.length ? `<ul class="tips">${p.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         ${voteHTML(p)}
-        <a class="map-btn" href="${mapsUrl(p)}" target="_blank" rel="noopener">🗺️ Abrir no mapa</a>
+        <a class="map-btn" href="${mapsUrl(p)}" target="_blank" rel="noopener">📍 Abrir no mapa</a>
 
         <h3 class="section-title">Perto daqui</h3>
         ${p.lat == null
