@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f3d2f">
+<meta name="description" content="Nosso roteiro em Campos do Jordão: escolha, ordene e veja o que fica perto.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Campos">
+<title>Nosso roteiro · Campos do Jordão</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div>
+      <p class="kicker">Campos do Jordão · dezembro</p>
+      <h1>Nosso roteiro 🏔️</h1>
+    </div>
+    <button class="icon-btn" id="shareBtn" aria-label="Compartilhar minha lista">↗</button>
+  </div>
+  <div class="summary" id="summary"></div>
+</header>
+
+<nav class="controls" aria-label="Filtros">
+  <div class="chips" role="tablist" id="filters"></div>
+  <label class="sort">
+    <span>Ordem</span>
+    <select id="sortSel">
+      <option value="mine">Minha ordem</option>
+      <option value="price">Mais barato primeiro</option>
+      <option value="region">Por região</option>
+      <option value="cat">Por tipo</option>
+    </select>
+  </label>
+</nav>
+
+<p class="hint" id="hint"></p>
+<main id="list" class="list"></main>
+
+<footer class="foot">
+  <p>Preços e horários pesquisados em 2025–2026: confira no site oficial antes de ir. Fotos: Melhores Destinos, São Paulo Secreto e Mercado & Eventos.</p>
+  <button class="link-btn" id="resetBtn">Recomeçar escolhas</button>
+</footer>
+
+<!-- Detalhe do lugar -->
+<section class="sheet" id="sheet" aria-modal="true" role="dialog" hidden>
+  <div class="sheet-inner" id="sheetInner"></div>
+</section>
+
+<!-- Foto em tela cheia -->
+<div class="viewer" id="viewer" hidden>
+  <button class="viewer-close" id="viewerClose" aria-label="Fechar foto">✕</button>
+  <div class="viewer-track" id="viewerTrack"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
