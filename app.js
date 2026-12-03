@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const PLACES = window.PLACES;
+  const CHALLENGES = window.CHALLENGES || [];
   const byId = Object.fromEntries(PLACES.map(p => [p.id, p]));
   const KEY = 'roteiro-campos.v1';
   const $ = s => document.querySelector(s);
@@ -27,7 +28,8 @@
     const known = new Set(PLACES.map(p => p.id));
     const order = (s.order || []).filter(id => known.has(id));
     PLACES.forEach(p => { if (!order.includes(p.id)) order.push(p.id); });
-    return { order, status: s.status || {}, notes: s.notes || {}, filter: s.filter || 'all', sort: ['mine', 'region', 'cat'].includes(s.sort) ? s.sort : 'mine' };
+    return { order, status: s.status || {}, notes: s.notes || {}, filter: s.filter || 'all', sort: ['mine', 'region', 'cat'].includes(s.sort) ? s.sort : 'mine',
+      visits: s.visits || {}, challenges: s.challenges || {} };
   }
   let state = load();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { /* sem espaço ou modo privado */ } }
@@ -71,6 +73,94 @@
     const t = $('#toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
   }
+
+  // ---------- fotos do casal (guardadas no aparelho, IndexedDB) ----------
+  const dbp = new Promise((res, rej) => {
+    if (!('indexedDB' in window)) { rej(new Error('sem IndexedDB')); return; }
+    const r = indexedDB.open('bia-victor-fotos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('photos');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  dbp.catch(() => {});
+  function idb(mode, fn) {
+    return dbp.then(db => new Promise((res, rej) => {
+      const tx = db.transaction('photos', mode);
+      const req = fn(tx.objectStore('photos'));
+      tx.oncomplete = () => res(req && req.result);
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error);
+    }));
+  }
+  const urlCache = new Map();
+  async function photoUrl(id) {
+    if (urlCache.has(id)) return urlCache.get(id);
+    const blob = await idb('readonly', st => st.get(id)).catch(() => null);
+    if (!blob) return null;
+    const u = URL.createObjectURL(blob); urlCache.set(id, u); return u;
+  }
+  const getBlob = id => idb('readonly', st => st.get(id)).catch(() => null);
+  function delPhoto(id) {
+    if (urlCache.has(id)) { URL.revokeObjectURL(urlCache.get(id)); urlCache.delete(id); }
+    return idb('readwrite', st => st.delete(id)).catch(() => {});
+  }
+  async function compress(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      const max = 1600, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return (await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82))) || file;
+    } catch (_) { return file; } finally { URL.revokeObjectURL(url); }
+  }
+  async function savePhotos(files) {
+    const ids = [];
+    for (const f of files) {
+      const blob = await compress(f);
+      const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      await idb('readwrite', st => st.put(blob, id));
+      ids.push(id);
+    }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return ids;
+  }
+  // preenche as <img data-photo="id"> depois de desenhar a tela
+  function hydrate(root) {
+    (root || document).querySelectorAll('img[data-photo]:not([src])').forEach(async img => {
+      const u = await photoUrl(img.dataset.photo);
+      if (u) img.src = u; else img.closest('.ph-wrap, .shot') ? img.closest('.ph-wrap, .shot').remove() : img.remove();
+    });
+  }
+  const fmtDate = iso => {
+    const d = new Date(iso);
+    return d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', '') +
+      ' · ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  };
+
+  // seletor de fotos único, reaproveitado por lembranças e desafios
+  let pickTarget = null;
+  const fileIn = $('#fileIn');
+  function pickPhotos(target) { pickTarget = target; fileIn.multiple = target.type === 'visit'; fileIn.value = ''; fileIn.click(); }
+  fileIn.addEventListener('change', async () => {
+    const files = [...fileIn.files]; const t = pickTarget; pickTarget = null;
+    if (!files.length || !t) return;
+    toast('Guardando as fotos… 💕');
+    let ids;
+    try { ids = await savePhotos(t.type === 'visit' ? files : files.slice(0, 1)); }
+    catch (_) { toast('Não consegui guardar a foto neste aparelho 😢'); return; }
+    if (t.type === 'visit') {
+      const v = state.visits[t.id] || (state.visits[t.id] = { date: new Date().toISOString(), memory: '', photos: [] });
+      v.photos.push(...ids); save(); renderDetail(t.id, true); renderList(); toast('Lembrança guardada 📸');
+    } else {
+      const old = state.challenges[t.id] && state.challenges[t.id].photo;
+      if (old) delPhoto(old);
+      const before = bingoLines().length;
+      state.challenges[t.id] = { date: new Date().toISOString(), photo: ids[0] };
+      save(); afterChallenge(t.id, before);
+    }
+  });
 
   // ---------- resumo ----------
   function renderSummary() {
@@ -123,6 +213,7 @@
           <span class="badge">${esc(p.cat)}</span>
           ${s ? `<span class="status-tag ${s}">${STATUS[s].tag}</span>` : ''}
           ${canMove ? `<span class="rank" aria-hidden="true">${rank}</span>` : ''}
+          ${state.visits[p.id] ? '<span class="been">Fomos ✓</span>' : ''}
         </div>
         <div class="card-body">
           <h2 class="card-title">${p.emoji} ${esc(p.name)}</h2>
@@ -219,6 +310,9 @@
         ${voteHTML(p)}
         <a class="map-btn" href="${mapsUrl(p)}" target="_blank" rel="noopener">📍 Abrir no mapa</a>
 
+        <h3 class="section-title">Nossa lembrança aqui</h3>
+        ${memoryHTML(p)}
+
         <h3 class="section-title">Perto daqui</h3>
         ${p.lat == null
           ? `<p class="section-sub">Ainda não temos a localização exata deste lugar. Use “Abrir no mapa” para ver onde fica.</p>`
@@ -246,7 +340,29 @@
       save(); $('#saved').textContent = 'Salvo ✓';
       clearTimeout(note.t); note.t = setTimeout(() => { const s = $('#saved'); if (s) s.textContent = ''; }, 1500);
     });
+    const mem = $('#memory');
+    if (mem) mem.addEventListener('input', () => {
+      const v = state.visits[p.id]; if (!v) return;
+      v.memory = mem.value; save();
+      $('#memSaved').textContent = 'Salvo ✓';
+      clearTimeout(mem.t); mem.t = setTimeout(() => { const s = $('#memSaved'); if (s) s.textContent = ''; }, 1500);
+    });
+    hydrate(inner);
     sheet.scrollTop = keepScroll ? top : 0;
+  }
+  function memoryHTML(p) {
+    const v = state.visits[p.id];
+    if (!v) return `<p class="section-sub">Quando vocês estiverem aqui, guardem o momento.</p>
+      <button class="love-btn" data-been="${p.id}">📸 Fomos! Guardar a lembrança</button>`;
+    return `<div class="memory-box">
+      <p class="been-date">💕 Fomos juntos em ${esc(fmtDate(v.date))}</p>
+      <div class="shots">${v.photos.map((id, i) => `<div class="shot"><button class="shot-img" data-mzoom="${p.id}" data-i="${i}" aria-label="Ver foto"><img data-photo="${id}" alt=""></button>
+        <button class="shot-del" data-delshot="${id}" data-place="${p.id}" aria-label="Apagar foto">✕</button></div>`).join('')}
+        <button class="shot add" data-addphoto="${p.id}" aria-label="Adicionar fotos">＋<small>fotos</small></button></div>
+      <textarea class="note" id="memory" placeholder="O que a gente mais gostou aqui…">${esc(v.memory || '')}</textarea>
+      <div class="saved" id="memSaved"></div>
+      <button class="link-btn" data-unbeen="${p.id}">Desmarcar “fomos”</button>
+    </div>`;
   }
   function syncDots() {
     const track = $('#track'), dots = $('#dots');
@@ -259,9 +375,25 @@
   const currentId = () => (location.hash.match(/^#\/lugar\/([\w-]+)/) || [])[1];
 
   // ---------- rotas (o botão voltar do celular fecha o detalhe) ----------
+  let view = 'lugares';
+  function setView(v) {
+    view = v;
+    document.body.dataset.view = v;
+    $('#viewLugares').hidden = v !== 'lugares';
+    $('#viewDesafios').hidden = v !== 'desafios';
+    $('#viewAlbum').hidden = v !== 'album';
+    document.querySelectorAll('.tabbar a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false'));
+    if (v === 'desafios') renderDesafios();
+    if (v === 'album') renderAlbum();
+  }
   function route() {
     const id = currentId();
     const sheet = $('#sheet');
+    const h = location.hash;
+    if (!id) {
+      const v = h.startsWith('#/desafios') ? 'desafios' : h.startsWith('#/album') ? 'album' : 'lugares';
+      if (v !== view) { setView(v); window.scrollTo(0, 0); }
+    }
     if (id && byId[id]) {
       renderDetail(id);
       sheet.hidden = false; document.body.style.overflow = 'hidden';
@@ -274,19 +406,195 @@
   function open(id) {
     if (currentId()) location.replace('#/lugar/' + id); else location.hash = '/lugar/' + id;
   }
-  function close() { if (history.length > 1 && currentId()) history.back(); else location.hash = ''; }
+  function close() { if (history.length > 1 && currentId()) history.back(); else location.hash = view === 'lugares' ? '' : '/' + view; }
 
   // ---------- foto em tela cheia ----------
   function openViewer(i) {
     const track = $('#track');
-    const imgs = [...track.querySelectorAll('img')].map(im => im.currentSrc || im.src);
-    if (!imgs.length) return;
-    const vt = $('#viewerTrack');
-    vt.innerHTML = imgs.map(u => `<img src="${esc(u)}" alt="">`).join('');
-    $('#viewer').hidden = false;
-    requestAnimationFrame(() => { vt.scrollLeft = vt.clientWidth * Math.min(i, imgs.length - 1); });
+    showViewer([...track.querySelectorAll('img')].map(im => im.currentSrc || im.src), i);
   }
-  function closeViewer() { $('#viewer').hidden = true; $('#viewerTrack').innerHTML = ''; }
+  let viewerAction = null;
+  function showViewer(urls, i, action) {
+    urls = urls.filter(Boolean);
+    if (!urls.length) return;
+    const vt = $('#viewerTrack');
+    vt.innerHTML = urls.map(u => `<img src="${esc(u)}" alt="">`).join('');
+    viewerAction = action || null;
+    const ab = $('#viewerAction');
+    ab.hidden = !action; if (action) ab.textContent = action.label;
+    $('#viewer').hidden = false;
+    requestAnimationFrame(() => { vt.scrollLeft = vt.clientWidth * Math.min(i || 0, urls.length - 1); });
+  }
+  function closeViewer() { $('#viewer').hidden = true; $('#viewerTrack').innerHTML = ''; viewerAction = null; }
+  async function zoomPhotos(ids, i) { showViewer(await Promise.all(ids.map(photoUrl)), i); }
+
+  // ---------- desafios do casal (bingo 4 x 4) ----------
+  const LINES = (() => {
+    const L = [];
+    for (let r = 0; r < 4; r++) L.push([0, 1, 2, 3].map(c => r * 4 + c));
+    for (let c = 0; c < 4; c++) L.push([0, 1, 2, 3].map(r => r * 4 + c));
+    L.push([0, 5, 10, 15], [3, 6, 9, 12]);
+    return L;
+  })();
+  const isDone = i => CHALLENGES[i] && state.challenges[CHALLENGES[i].id];
+  const bingoLines = () => LINES.filter(l => l.every(isDone));
+  function renderDesafios() {
+    const done = CHALLENGES.filter(c => state.challenges[c.id]).length;
+    const lines = bingoLines();
+    const inLine = new Set(lines.flat());
+    $('#viewDesafios').innerHTML = `
+      <div class="panel">
+        <h2 class="panel-title">Bingo do casal 💘</h2>
+        <p class="panel-sub">Cumpram os desafios pela viagem. Completem uma linha, coluna ou diagonal para fazer <b>BINGO</b>!</p>
+        <div class="meter"><i style="width:${Math.round(done / CHALLENGES.length * 100)}%"></i></div>
+        <p class="meter-txt"><b>${done}</b> de ${CHALLENGES.length} desafios · <b>${lines.length}</b> ${lines.length === 1 ? 'bingo' : 'bingos'}${done === CHALLENGES.length ? ' · cartela completa! 🏆' : ''}</p>
+      </div>
+      <div class="bingo">${CHALLENGES.map((c, i) => {
+        const d = state.challenges[c.id];
+        return `<button class="sq${d ? ' done' : ''}${inLine.has(i) ? ' line' : ''}" data-ch="${c.id}" aria-label="${esc(c.text)}${d ? ' (cumprido)' : ''}">
+          ${d && d.photo ? `<img data-photo="${d.photo}" alt="">` : ''}
+          <span class="sq-emoji">${d ? (d.photo ? '' : '💖') : c.emoji}</span>
+          <span class="sq-txt">${esc(c.text)}</span>
+          ${d ? '<span class="sq-ok">✓</span>' : ''}
+        </button>`;
+      }).join('')}</div>
+      <p class="hint">Toque num quadrado para ver o desafio e guardar a foto.</p>`;
+    hydrate($('#viewDesafios'));
+  }
+  function openChallenge(id) {
+    const c = CHALLENGES.find(x => x.id === id); if (!c) return;
+    const d = state.challenges[id];
+    const p = c.place && byId[c.place];
+    $('#dlgCard').innerHTML = `
+      <button class="dlg-x" data-dlgclose aria-label="Fechar">✕</button>
+      <div class="dlg-emoji">${c.emoji}</div>
+      <h3 class="dlg-title">${esc(c.text)}</h3>
+      ${p ? `<button class="chip-link" data-open="${p.id}" data-dlgclose>${p.emoji} ${esc(p.name)} ›</button>` : ''}
+      ${d ? `<p class="been-date">💕 Cumprido em ${esc(fmtDate(d.date))}</p>
+        ${d.photo ? `<button class="dlg-photo" data-chzoom="${d.photo}"><img data-photo="${d.photo}" alt="Foto do desafio"></button>` : ''}
+        <button class="love-btn" data-chphoto="${id}">📸 ${d.photo ? 'Trocar a foto' : 'Adicionar foto'}</button>
+        <button class="link-btn" data-chundo="${id}">Desfazer</button>`
+      : `<button class="love-btn" data-chphoto="${id}">📸 Cumprir com foto</button>
+        <button class="ghost-btn" data-chdone="${id}">✓ Cumprir sem foto</button>`}`;
+    $('#dlg').hidden = false;
+    hydrate($('#dlgCard'));
+  }
+  function closeDlg() { $('#dlg').hidden = true; $('#dlgCard').innerHTML = ''; }
+  function afterChallenge(id, before) {
+    closeDlg(); renderDesafios(); renderAlbumIfOpen();
+    const now = bingoLines().length;
+    const sq = document.querySelector(`.sq[data-ch="${id}"]`);
+    burst(sq);
+    if (now > before) { toast(now === 1 ? 'BINGO! 💘 Primeira linha completa!' : `BINGO de novo! 💘 (${now})`); setTimeout(() => burst(sq), 350); }
+    else toast('Desafio cumprido! 💖');
+  }
+
+  // ---------- álbum da viagem ----------
+  function renderAlbumIfOpen() { if (view === 'album') renderAlbum(); }
+  function renderAlbum() {
+    const visits = Object.entries(state.visits).filter(([id]) => byId[id])
+      .sort((a, b) => a[1].date.localeCompare(b[1].date));
+    const chDone = CHALLENGES.filter(c => state.challenges[c.id]);
+    const photos = visits.reduce((n, [, v]) => n + v.photos.length, 0) + chDone.filter(c => state.challenges[c.id].photo).length;
+    const empty = !visits.length && !chDone.length;
+    $('#viewAlbum').innerHTML = `
+      <div class="panel">
+        <h2 class="panel-title">Nosso álbum 📸</h2>
+        <p class="panel-sub">As lembranças da Bia e do Victor em Campos. Fica guardado só neste celular.</p>
+        <div class="summary album-stats">
+          <div class="stat"><b>${visits.length}</b><span>lugares</span></div>
+          <div class="stat"><b>${photos}</b><span>fotos</span></div>
+          <div class="stat"><b>${chDone.length}</b><span>desafios</span></div>
+        </div>
+        ${empty ? '' : '<button class="love-btn" id="retroBtn">💝 Gerar nossa retrospectiva</button>'}
+      </div>
+      ${empty ? `<div class="empty"><b>♥</b>Ainda sem lembranças. Quando vocês forem a um lugar, toquem em <b>“Fomos!”</b> na página dele, ou cumpram um desafio do bingo.</div>` : ''}
+      <div class="timeline">${visits.map(([id, v], n) => {
+        const p = byId[id];
+        return `<article class="moment">
+          <div class="moment-dot">${n + 1}</div>
+          <div class="moment-card">
+            <button class="moment-head" data-open="${id}"><b>${p.emoji} ${esc(p.name)}</b><small>${esc(fmtDate(v.date))}</small></button>
+            ${v.photos.length ? `<div class="moment-photos">${v.photos.map((ph, i) =>
+              `<button class="ph-wrap" data-mzoom="${id}" data-i="${i}"><img data-photo="${ph}" alt=""></button>`).join('')}</div>` : ''}
+            ${v.memory && v.memory.trim() ? `<p class="moment-memory">“${esc(v.memory.trim())}”</p>` : ''}
+          </div>
+        </article>`;
+      }).join('')}</div>
+      ${chDone.length ? `<h3 class="section-title album-sub">Desafios cumpridos 💘</h3>
+        <div class="ch-grid">${chDone.map(c => {
+          const d = state.challenges[c.id];
+          return `<button class="ch-item" data-ch="${c.id}">${d.photo ? `<img data-photo="${d.photo}" alt="">` : `<span class="ch-emo">${c.emoji}</span>`}<small>${esc(c.text)}</small></button>`;
+        }).join('')}</div>` : ''}`;
+    hydrate($('#viewAlbum'));
+  }
+
+  // retrospectiva: uma imagem para guardar ou mandar
+  async function makeRetro() {
+    toast('Montando a retrospectiva… 💝');
+    const visits = Object.entries(state.visits).filter(([id]) => byId[id]).sort((a, b) => a[1].date.localeCompare(b[1].date));
+    const ids = [];
+    visits.forEach(([, v]) => { if (v.photos[0]) ids.push(v.photos[0]); });
+    CHALLENGES.forEach(c => { const d = state.challenges[c.id]; if (d && d.photo) ids.push(d.photo); });
+    visits.forEach(([, v]) => v.photos.slice(1).forEach(x => ids.push(x)));
+    const pics = [];
+    for (const id of [...new Set(ids)].slice(0, 6)) {
+      const b = await getBlob(id); if (!b) continue;
+      try { pics.push(await createImageBitmap(b)); } catch (_) {
+        const u = URL.createObjectURL(b);
+        pics.push(await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; }));
+      }
+    }
+    const imgs = pics.filter(Boolean);
+    try { await document.fonts.load('700 100px "Dancing Script"'); } catch (_) {}
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#6d0a26'); grad.addColorStop(.55, '#b0153c'); grad.addColorStop(1, '#e04a6c');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,209,220,.18)'; g.textAlign = 'center';
+    [[90, 120, 60], [990, 170, 44], [80, 1250, 50], [1000, 1230, 70], [540, 90, 30]].forEach(([x, y, s]) => { g.font = `${s}px serif`; g.fillText('♥', x, y); });
+    g.fillStyle = '#fff'; g.font = '700 112px "Dancing Script", cursive';
+    g.fillText('Bia ♥ Victor', W / 2, 175);
+    g.font = '600 34px Inter, sans-serif'; g.fillStyle = 'rgba(255,255,255,.88)';
+    g.fillText('Campos do Jordão · dezembro de 2026', W / 2, 235);
+    const top = 290, bottom = 1150, left = 60, right = W - 60, gap = 16;
+    const n = imgs.length;
+    const cols = n <= 1 ? 1 : 2, rows = n <= 2 ? 1 : n <= 4 ? 2 : 3;
+    const cw = (right - left - gap * (cols - 1)) / cols, ch = (bottom - top - gap * (rows - 1)) / rows;
+    if (!n) { g.font = '200px serif'; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillText('💕', W / 2, 800); }
+    imgs.forEach((im, i) => {
+      let col = i % cols, row = Math.floor(i / cols);
+      let w = cw;
+      if (n === 3 && i === 2) { col = 0; w = right - left; }
+      if (n === 5 && i === 4) { col = 0; w = right - left; }
+      const x = left + col * (cw + gap), y = top + row * (ch + gap);
+      const iw = im.width || im.naturalWidth, ih = im.height || im.naturalHeight;
+      const s = Math.max(w / iw, ch / ih), sw = w / s, sh = ch / s;
+      g.save(); g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, w, ch, 26); else g.rect(x, y, w, ch);
+      g.clip(); g.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, ch); g.restore();
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 6; g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, w, ch, 26); else g.rect(x, y, w, ch); g.stroke();
+    });
+    const chDone = CHALLENGES.filter(x => state.challenges[x.id]).length;
+    g.fillStyle = '#fff'; g.font = '700 40px Inter, sans-serif';
+    g.fillText(`${visits.length} ${visits.length === 1 ? 'lugar' : 'lugares'} · ${chDone} ${chDone === 1 ? 'desafio' : 'desafios'} · ${bingoLines().length} bingo${bingoLines().length === 1 ? '' : 's'}`, W / 2, 1225);
+    g.font = '600 30px Inter, sans-serif'; g.fillStyle = 'rgba(255,255,255,.8)';
+    g.fillText('nossos dias juntinhos na serra 💕', W / 2, 1280);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+    const url = URL.createObjectURL(blob);
+    showViewer([url], 0, {
+      label: '💌 Salvar / compartilhar',
+      run: async () => {
+        const file = new File([blob], 'bia-e-victor-campos.jpg', { type: 'image/jpeg' });
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Bia & Victor em Campos' }); return; }
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+        const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      }
+    });
+  }
 
   // ---------- compartilhar ----------
   async function share() {
@@ -311,22 +619,36 @@
     const t = e.target.closest('button, a'); if (!t) return;
     if (t.dataset.vote) { e.stopPropagation(); setVote(t.dataset.id, t.dataset.vote, t); return; }
     if (t.dataset.move) { move(t.dataset.id, +t.dataset.move); return; }
-    if (t.dataset.open) { open(t.dataset.open); return; }
+    if (t.dataset.open) { if (t.hasAttribute('data-dlgclose')) closeDlg(); open(t.dataset.open); return; }
     if (t.hasAttribute('data-close')) { close(); return; }
     if (t.dataset.zoom != null) { openViewer([...t.parentNode.children].indexOf(t)); return; }
+    if (t.dataset.been) { const id = t.dataset.been; state.visits[id] = { date: new Date().toISOString(), memory: '', photos: [] }; save(); burst(t); renderDetail(id, true); renderList(); toast('Que lindo! Agora guardem umas fotos 📸'); return; }
+    if (t.dataset.unbeen) { const id = t.dataset.unbeen; if (!confirm('Desmarcar e apagar as fotos e a lembrança deste lugar?')) return; (state.visits[id].photos || []).forEach(delPhoto); delete state.visits[id]; save(); renderDetail(id, true); renderList(); return; }
+    if (t.dataset.addphoto) { pickPhotos({ type: 'visit', id: t.dataset.addphoto }); return; }
+    if (t.dataset.delshot) { const v = state.visits[t.dataset.place]; if (!v || !confirm('Apagar esta foto?')) return; v.photos = v.photos.filter(x => x !== t.dataset.delshot); delPhoto(t.dataset.delshot); save(); renderDetail(t.dataset.place, true); return; }
+    if (t.dataset.mzoom) { const v = state.visits[t.dataset.mzoom]; if (v) zoomPhotos(v.photos, +t.dataset.i); return; }
+    if (t.dataset.ch) { openChallenge(t.dataset.ch); return; }
+    if (t.dataset.chphoto) { pickPhotos({ type: 'ch', id: t.dataset.chphoto }); return; }
+    if (t.dataset.chdone) { const before = bingoLines().length; state.challenges[t.dataset.chdone] = { date: new Date().toISOString(), photo: null }; save(); afterChallenge(t.dataset.chdone, before); return; }
+    if (t.dataset.chundo) { const d = state.challenges[t.dataset.chundo]; if (d && d.photo) delPhoto(d.photo); delete state.challenges[t.dataset.chundo]; save(); closeDlg(); renderDesafios(); renderAlbumIfOpen(); return; }
+    if (t.dataset.chzoom) { zoomPhotos([t.dataset.chzoom], 0); return; }
+    if (t.id === 'retroBtn') { makeRetro(); return; }
+    if (t.hasAttribute('data-dlgclose') && !t.dataset.open) { closeDlg(); return; }
     if (t.dataset.filter) { state.filter = t.dataset.filter; save(); renderFilters(); renderList(); window.scrollTo({ top: $('.controls').offsetTop, behavior: 'smooth' }); return; }
   });
   $('#sortSel').addEventListener('change', e => { state.sort = e.target.value; save(); renderList(); });
   $('#shareBtn').addEventListener('click', share);
   $('#viewerClose').addEventListener('click', closeViewer);
+  $('#viewerAction').addEventListener('click', () => { if (viewerAction) viewerAction.run(); });
+  $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDlg(); });
   $('#resetBtn').addEventListener('click', () => {
-    if (!confirm('Apagar todas as escolhas, a ordem e as anotações?')) return;
-    state = { order: PLACES.map(p => p.id), status: {}, notes: {}, filter: 'all', sort: 'mine' };
+    if (!confirm('Apagar todas as escolhas, a ordem e as anotações? (O álbum e os desafios continuam.)')) return;
+    state = { order: PLACES.map(p => p.id), status: {}, notes: {}, filter: 'all', sort: 'mine', visits: state.visits, challenges: state.challenges };
     save(); renderAll(); toast('Tudo zerado, vamos de novo 💕');
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!$('#viewer').hidden) closeViewer(); else if (currentId()) close();
+    if (!$('#viewer').hidden) closeViewer(); else if (!$('#dlg').hidden) closeDlg(); else if (currentId()) close();
   });
   window.addEventListener('hashchange', route);
 
@@ -348,6 +670,7 @@
 
   together();
   renderAll();
+  setView(location.hash.startsWith('#/desafios') ? 'desafios' : location.hash.startsWith('#/album') ? 'album' : 'lugares');
   route();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

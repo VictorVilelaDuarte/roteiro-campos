@@ -34,6 +34,7 @@
   <div class="summary" id="summary"></div>
 </header>
 
+<div id="viewLugares">
 <nav class="controls" aria-label="Filtros">
   <div class="chips" role="tablist" id="filters"></div>
   <label class="sort">
@@ -48,6 +49,9 @@
 
 <p class="hint" id="hint"></p>
 <main id="list" class="list"></main>
+</div>
+<section id="viewDesafios" class="view" hidden></section>
+<section id="viewAlbum" class="view" hidden></section>
 
 <footer class="foot">
   <p class="love">feito com amor, do Victor para a Bia</p>
@@ -63,8 +67,20 @@
 <!-- Foto em tela cheia -->
 <div class="viewer" id="viewer" hidden>
   <button class="viewer-close" id="viewerClose" aria-label="Fechar foto">✕</button>
+  <button class="viewer-action" id="viewerAction" hidden></button>
   <div class="viewer-track" id="viewerTrack"></div>
 </div>
+
+<!-- Desafio -->
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="dlg-card" id="dlgCard"></div></div>
+
+<nav class="tabbar" aria-label="Seções">
+  <a href="#/" data-tab="lugares"><span>📍</span>Lugares</a>
+  <a href="#/desafios" data-tab="desafios"><span>💘</span>Desafios</a>
+  <a href="#/album" data-tab="album"><span>📸</span>Álbum</a>
+</nav>
+
+<input type="file" id="fileIn" accept="image/*" hidden>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

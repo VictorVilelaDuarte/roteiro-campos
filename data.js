@@ -520,3 +520,23 @@ window.PLACES = [
     maps: 'Mirante de vidro Aventoriba Campos do Jordão'
   }
 ];
+
+// Bingo de desafios do casal (4 x 4). "place" liga o desafio a um lugar do roteiro.
+window.CHALLENGES = [
+  { id: 'selfie-teleferico', emoji: '🚡', text: 'Selfie no teleférico com o Capivari lá embaixo', place: 'teleferico' },
+  { id: 'cadeado', emoji: '🔒', text: 'Prender o nosso cadeado com as iniciais B & V', place: 'fonte-amor' },
+  { id: 'moldura-coracao', emoji: '💦', text: 'Foto juntinhos na moldura de coração da Ducha de Prata', place: 'ducha' },
+  { id: 'brinde-fondue', emoji: '🫕', text: 'Brindar com um morango no fondue de chocolate', place: 'fondue' },
+  { id: 'cara-de-susto', emoji: '👻', text: 'Foto com cara de susto na saída da Casa ou do Castelo do Terror', place: 'casa-terror' },
+  { id: 'celebridade', emoji: '🗿', text: 'Imitar a pose de uma celebridade no Museu de Cera', place: 'museu-cera' },
+  { id: 'fugindo-dino', emoji: '🦴', text: 'Foto fugindo de um dinossauro', place: 'terra-dinos' },
+  { id: 'beijo-luzes', emoji: '🎡', text: 'Beijo no meio das luzes de Natal do Capivari', place: 'natal-capivari' },
+  { id: 'por-do-sol', emoji: '🌄', text: 'Ver o pôr do sol abraçadinhos', place: 'prana' },
+  { id: 'labirinto', emoji: '🌷', text: 'Se encontrar no meio do labirinto do Amantikir', place: 'amantikir' },
+  { id: 'carro-sonhos', emoji: '🚗', text: 'Escolher o nosso carro dos sonhos no CARDE', place: 'carde' },
+  { id: 'ponto-alto', emoji: '🏔️', text: 'Foto no ponto mais alto da viagem', place: 'pico' },
+  { id: 'chope-baden', emoji: '🍻', text: 'Brinde de chope na Baden Baden', place: 'baden' },
+  { id: 'chocolate-quente', emoji: '☕', text: 'Dividir um chocolate quente no mesmo copo' },
+  { id: 'look-frio', emoji: '🧣', text: 'Foto de look de frio combinando' },
+  { id: 'bilhetinho', emoji: '💌', text: 'Escrever um bilhetinho um pro outro e fotografar' }
+];

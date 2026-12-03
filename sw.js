@@ -1,5 +1,5 @@
 // Nosso roteiro — service worker: app offline e fotos guardadas depois de vistas uma vez
-const VERSION = 'roteiro-campos-v4';
+const VERSION = 'roteiro-campos-v5';
 const PHOTOS = 'roteiro-campos-fotos-v1';
 const CORE = ['./', './index.html', './styles.css', './app.js', './data.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
