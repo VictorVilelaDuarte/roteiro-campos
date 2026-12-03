@@ -40,7 +40,7 @@ window.PLACES = [
       IMG + '1702379/tarundu.jpg',
       MD + '2022/06/campos-do-jordao-o-que-fazer130.jpeg'
     ],
-    lat: -22.7275, lng: -45.5720,
+    lat: -22.7520, lng: -45.6000,
     maps: 'Parque Tarundu Campos do Jordão'
   },
   {
@@ -314,5 +314,209 @@ window.PLACES = [
     ],
     lat: -22.7381, lng: -45.5908,
     maps: 'Fonte do Amor Eterno Av Dr Vitor Godinho Campos do Jordão'
+  },
+  {
+    id: 'natal-capivari',
+    name: 'Natal no Parque Capivari',
+    emoji: '🎡',
+    cat: 'Romântico',
+    region: 'Capivari',
+    hours: 'Dom a qui 9h–19h · sex e sáb 9h–20h',
+    desc: 'O Natal dos Sonhos 2026 tem decoração da Turma da Mônica e de outras criações de Mauricio de Sousa, com cenários, personagens, shows, teatro e até um túnel com efeito de neve. A decoração e as apresentações são abertas ao público. À noite o parque fica todo iluminado, com lago, roda-gigante e carrossel.',
+    tips: ['Vá à noite para ver as luzes', 'Shows e teatro costumam ser nos fins de semana'],
+    photos: [
+      IMG + '1702452/parque-capivari.jpg',
+      IMG + '1702451/parque-capivari.jpg',
+      IMG + '1702450/parque-capivari.jpg',
+      IMG + '1702457/parque-capivari.jpg',
+      MD + '2026/02/parque-capivari.jpg'
+    ],
+    lat: -22.7395, lng: -45.5897,
+    maps: 'Parque Capivari Campos do Jordão'
+  },
+  {
+    id: 'boulevard',
+    name: 'Vila Capivari e Boulevard Geneve',
+    emoji: '🛍️',
+    cat: 'Romântico',
+    region: 'Capivari',
+    hours: 'Livre, mais bonito à noite',
+    desc: 'O centrinho charmoso da cidade, com casas em estilo europeu, calçadão com flores, malharias, chocolaterias e lojinhas. O Boulevard Geneve é uma passagem coberta por guarda-chuvas transparentes e luzinhas, com cheirinho de quentão.',
+    tips: ['Deixe o carro e ande a pé: o trânsito ali é difícil', 'Ótimo para um quentão no fim do dia'],
+    photos: [
+      IMG + '1702389/capivari.jpg',
+      IMG + '1702388/capivari.jpg',
+      IMG + '1702387/capivari.jpg',
+      IMG + '1702391/capivari.jpg',
+      MD + '2022/06/campos-do-jordao-o-que-fazer152.jpeg'
+    ],
+    lat: -22.7386, lng: -45.5917,
+    maps: 'Boulevard Geneve Campos do Jordão'
+  },
+  {
+    id: 'baden',
+    name: 'Choperia Baden Baden',
+    emoji: '🍻',
+    cat: 'Comer e beber',
+    region: 'Capivari',
+    hours: 'Almoço e jantar; na alta temporada chegue cedo',
+    desc: 'O bar mais tradicional de Campos, numa casa em estilo enxaimel na entrada do Boulevard Geneve. O clima lá dentro lembra um pub europeu, com chope da casa e cardápio variado. As mesas da calçada, sob os guarda-sóis brancos e com aquecedores, são as mais disputadas.',
+    tips: ['Costuma lotar: vá cedo', 'A Fonte do Amor Eterno fica a poucos metros'],
+    photos: [
+      IMG + '1702492/choperia-baden-baden.jpg',
+      IMG + '1702491/choperia-baden-baden.jpg',
+      IMG + '1702490/choperia-baden-baden.jpg',
+      MD + '2021/06/que-fazer-campos-jordao.jpeg'
+    ],
+    lat: -22.7383, lng: -45.5911,
+    maps: 'Choperia Baden Baden Campos do Jordão'
+  },
+  {
+    id: 'fondue',
+    name: 'Noite de fondue',
+    emoji: '🫕',
+    cat: 'Comer e beber',
+    region: 'Capivari',
+    hours: 'À noite, em vários restaurantes do Capivari',
+    desc: 'O programa mais clássico de casal na serra: fondue de queijo e de chocolate num restaurante aconchegante, de preferência com lareira, depois de um dia de passeio no frio.',
+    tips: ['Reserve mesa em sexta e sábado', 'Escolha um lugar com lareira'],
+    photos: [
+      MD + '2022/06/campos-do-jordao-o-que-fazer221.jpeg',
+      MD + '2021/06/fondue-campos-jordao.jpeg',
+      MD + '2021/06/campos-jordao-restaurantes-820x615.jpeg',
+      MD + '2021/06/restaurantes-campos-jordao--820x615.jpeg'
+    ],
+    lat: -22.7389, lng: -45.5905,
+    maps: 'fondue Capivari Campos do Jordão'
+  },
+  {
+    id: 'romantik',
+    name: 'Romantik Dalen',
+    emoji: '💞',
+    cat: 'Romântico',
+    region: 'Capivari',
+    hours: 'Livre',
+    desc: 'Um lugar para jurar amor eterno do outro lado dos trilhos do trem, na Vila Capivari: passarela de cadeados com plaquinhas para escrever as iniciais e uma mensagem, fonte, capela para casamentos e um pavilhão de lojinhas no final.',
+    tips: ['Os cadeados e as plaquinhas são vendidos ali', 'Combina com a Fonte do Amor Eterno'],
+    photos: [
+      IMG + '1702475/romantik-dalen.jpg',
+      IMG + '1702474/romantik-dalen.jpg',
+      IMG + '1702479/romantik-dalen.jpg',
+      IMG + '1702478/romantik-dalen.jpg',
+      MD + '2022/06/campos-do-jordao-o-que-fazer127.jpeg'
+    ],
+    lat: -22.7392, lng: -45.5927,
+    maps: 'Romantik Dalen Campos do Jordão'
+  },
+  {
+    id: 'casa-noel',
+    name: 'Casa do Papai Noel na Montanha',
+    emoji: '🎅',
+    cat: 'Temático',
+    region: 'Alto do Capivari',
+    hours: 'Visita rápida, uns 30 minutos',
+    desc: 'Uma casa onde é Natal o ano inteiro: cada cômodo é decorado como o lar do Papai Noel e da Mamãe Noel. Em novembro e dezembro, às vezes o próprio Papai Noel aparece. No térreo tem uma loja de enfeites e presépios.',
+    tips: ['Dezembro é a melhor época para ir', 'Dá para fotografar, mas não pode mexer na decoração'],
+    photos: [
+      IMG + '1702428/casa-do-papai-noel-na-montanha.jpg',
+      IMG + '1702426/casa-do-papai-noel-na-montanha.jpg',
+      IMG + '1702427/casa-do-papai-noel-na-montanha.jpg',
+      IMG + '1702425/casa-do-papai-noel-na-montanha.jpg',
+      MD + '2022/06/campos-do-jordao-o-que-fazer258-820x615.jpeg'
+    ],
+    lat: -22.7440, lng: -45.5850,
+    maps: 'Casa do Papai Noel na Montanha Campos do Jordão'
+  },
+  {
+    id: 'pico',
+    name: 'Pico do Itapeva e lavandário',
+    emoji: '🏔️',
+    cat: 'Natureza',
+    region: 'Estrada do Pico do Itapeva',
+    hours: 'Parque: todos os dias, das 9h às 17h',
+    desc: 'Mirante a 2.030 metros de altitude, com vista para o Vale do Paraíba: em dia limpo dá para ver umas 11 cidades. O parque do pico tem um mirante de madeira, um campo de lavanda e uma lanchonete simples.',
+    tips: ['A neblina é comum: vá cedo e torça pelo céu limpo', 'Combina com o Prana Park, no mesmo caminho'],
+    photos: [
+      IMG + '1702338/pico-do-itapeva.jpg',
+      IMG + '1702339/pico-do-itapeva.jpg',
+      IMG + '1702337/pico-do-itapeva.jpg',
+      IMG + '1702336/pico-do-itapeva.jpg',
+      MD + '2022/06/campos-do-jordao-o-que-fazer166-820x615.jpeg'
+    ],
+    lat: -22.7710, lng: -45.5260,
+    maps: 'Pico do Itapeva'
+  },
+  {
+    id: 'ducha',
+    name: 'Ducha de Prata',
+    emoji: '💦',
+    cat: 'Romântico',
+    region: 'Perto do Capivari',
+    hours: 'Livre',
+    desc: 'Quedas d’água artificiais com passarelas de madeira por cima, uma passagem coberta de guarda-chuvas coloridos e molduras gigantes de coração, perfeitas para foto de casal. Em cima tem uma galeria de lojinhas e chocolates.',
+    tips: ['Depois de muita chuva a água fica barrenta', 'Fica no caminho do Bosque do Silêncio'],
+    photos: [
+      IMG + '1702291/ducha-de-prata.jpg',
+      IMG + '1687406/ducha-de-prata.jpg',
+      IMG + '1702283/ducha-de-prata.jpg',
+      IMG + '1702282/ducha-de-prata.jpg',
+      MD + '2021/06/campos-jordao-27-820x547.jpeg'
+    ],
+    lat: -22.7378, lng: -45.5815,
+    maps: 'Ducha de Prata Campos do Jordão'
+  },
+  {
+    id: 'felicia',
+    name: 'Museu Felícia Leirner',
+    emoji: '🖼️',
+    cat: 'Cultura',
+    region: 'Alto da Boa Vista',
+    hours: 'Terça a domingo, das 9h às 18h',
+    desc: 'Museu a céu aberto com 88 esculturas da artista Felícia Leirner espalhadas por um bosque de mata atlântica. Fica ao lado do Auditório Claudio Santoro, palco do Festival de Inverno. O pôr do sol lá é lindo.',
+    tips: ['Vá no fim da tarde para o pôr do sol', 'Veja se tem show no auditório'],
+    photos: [
+      IMG + '1702312/museu-felicia-leirner.jpg',
+      IMG + '1702311/museu-felicia-leirner.jpg',
+      IMG + '1702310/museu-felicia-leirner.jpg',
+      IMG + '1702313/museu-felicia-leirner.jpg',
+      MD + '2021/06/campos-jordao-museu--820x547.jpeg'
+    ],
+    lat: -22.6935, lng: -45.5380,
+    maps: 'Museu Felícia Leirner Campos do Jordão'
+  },
+  {
+    id: 'bambui',
+    name: 'Parque Bambuí',
+    emoji: '🚂',
+    cat: 'Natureza',
+    region: 'Toriba',
+    hours: 'Todos os dias, das 10h às 17h (entrada até 16h)',
+    desc: 'Parque do Hotel Toriba com lagos tranquilos, bosques centenários e esculturas ao ar livre. Uma Maria-Fumaça de 1920 leva os visitantes até o restaurante Casa Bambuí, e no Natal o trem ganha decoração.',
+    tips: ['O passeio de trem é cobrado à parte', 'Fica perto do Tarundu e do mirante da Aventoriba'],
+    photos: [
+      MD + '2023/08/parque-bambui2.png',
+      MD + '2023/08/parque-bambui.png',
+      MD + '2024/06/o-que-fazer-campos-do-jordao-2-820x570.jpg',
+      MD + '2024/06/o-que-fazer-campos-do-jordao-1-820x570.jpg'
+    ],
+    lat: -22.7555, lng: -45.6010,
+    maps: 'Parque Bambuí Campos do Jordão'
+  },
+  {
+    id: 'aventoriba',
+    name: 'Mirante de vidro Aventoriba',
+    emoji: '🪟',
+    cat: 'Aventura',
+    region: 'Toriba',
+    hours: 'Confira com a Aventoriba',
+    desc: 'Mirante todo transparente, inclusive o chão, a 1.757 metros de altitude e com vista para a Serra da Mantiqueira. Fica a poucos metros do Hotel Toriba. Para quem tem medo de altura, é um belo desafio.',
+    tips: ['Rápido de visitar: combine com o Bambuí ou o Amantikir'],
+    photos: [
+      IMG + '1702415/mirante-de-vidro-da-aventoriba.jpg',
+      IMG + '1702416/mirante-de-vidro-da-aventoriba.jpg',
+      MD + '2022/06/campos-do-jordao-o-que-fazer8.jpeg'
+    ],
+    lat: -22.7545, lng: -45.6030,
+    maps: 'Mirante de vidro Aventoriba Campos do Jordão'
   }
 ];

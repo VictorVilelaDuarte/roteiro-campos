@@ -41,7 +41,7 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
   function howFar(d) {
-    if (d < 0.15) return { big: 'Mesmo lugar', small: 'no mesmo complexo' };
+    if (d < 0.02) return { big: 'Mesmo lugar', small: 'no mesmo complexo' };
     const road = d * 1.4; // as ruas da serra fazem curva
     if (road <= 1.3) return { big: `${Math.max(1, Math.round(road * 1000 / 50) * 50)} m`, small: `~${Math.max(2, Math.round(road * 13))} min a pé` };
     return { big: `${road.toFixed(road < 10 ? 1 : 0).replace('.', ',')} km`, small: `~${Math.max(3, Math.round(road * 2.2 + 2))} min de carro` };
@@ -179,7 +179,7 @@
       .map(o => ({ o, d: km(p, o) }))
       .filter(x => x.d != null)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 6);
+      .slice(0, 7);
   }
   function renderDetail(id, keepScroll) {
     const p = byId[id]; if (!p) return;
@@ -211,7 +211,7 @@
           : `<p class="section-sub">Distâncias aproximadas pelas ruas.</p>
              <div class="near">${near.map(({ o, d }) => {
                const f = howFar(d);
-               return `<button class="near-item${d < 0.15 ? ' same-place' : ''}" data-open="${o.id}">
+               return `<button class="near-item${d < 0.02 ? ' same-place' : ''}" data-open="${o.id}">
                  <span class="mini">${photoHTML(o, 0)}</span>
                  <span><b>${o.emoji} ${esc(o.name)}</b><small>${esc(o.cat)}${st(state.status[o.id])}</small></span>
                  <span class="dist">${f.big}<small>${f.small}</small></span>
