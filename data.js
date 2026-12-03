@@ -335,25 +335,6 @@ window.PLACES = [
     maps: 'Parque Capivari Campos do Jordão'
   },
   {
-    id: 'boulevard',
-    name: 'Vila Capivari e Boulevard Geneve',
-    emoji: '🛍️',
-    cat: 'Romântico',
-    region: 'Capivari',
-    hours: 'Livre, mais bonito à noite',
-    desc: 'O centrinho charmoso da cidade, com casas em estilo europeu, calçadão com flores, malharias, chocolaterias e lojinhas. O Boulevard Geneve é uma passagem coberta por guarda-chuvas transparentes e luzinhas, com cheirinho de quentão.',
-    tips: ['Deixe o carro e ande a pé: o trânsito ali é difícil', 'Ótimo para um quentão no fim do dia'],
-    photos: [
-      IMG + '1702389/capivari.jpg',
-      IMG + '1702388/capivari.jpg',
-      IMG + '1702387/capivari.jpg',
-      IMG + '1702391/capivari.jpg',
-      MD + '2022/06/campos-do-jordao-o-que-fazer152.jpeg'
-    ],
-    lat: -22.7386, lng: -45.5917,
-    maps: 'Boulevard Geneve Campos do Jordão'
-  },
-  {
     id: 'baden',
     name: 'Choperia Baden Baden',
     emoji: '🍻',
@@ -370,24 +351,6 @@ window.PLACES = [
     ],
     lat: -22.7383, lng: -45.5911,
     maps: 'Choperia Baden Baden Campos do Jordão'
-  },
-  {
-    id: 'fondue',
-    name: 'Noite de fondue',
-    emoji: '🫕',
-    cat: 'Comer e beber',
-    region: 'Capivari',
-    hours: 'À noite, em vários restaurantes do Capivari',
-    desc: 'O programa mais clássico de casal na serra: fondue de queijo e de chocolate num restaurante aconchegante, de preferência com lareira, depois de um dia de passeio no frio.',
-    tips: ['Reserve mesa em sexta e sábado', 'Escolha um lugar com lareira'],
-    photos: [
-      MD + '2022/06/campos-do-jordao-o-que-fazer221.jpeg',
-      MD + '2021/06/fondue-campos-jordao.jpeg',
-      MD + '2021/06/campos-jordao-restaurantes-820x615.jpeg',
-      MD + '2021/06/restaurantes-campos-jordao--820x615.jpeg'
-    ],
-    lat: -22.7389, lng: -45.5905,
-    maps: 'fondue Capivari Campos do Jordão'
   },
   {
     id: 'romantik',
@@ -526,7 +489,7 @@ window.CHALLENGES = [
   { id: 'selfie-teleferico', emoji: '🚡', text: 'Selfie no teleférico com o Capivari lá embaixo', place: 'teleferico' },
   { id: 'cadeado', emoji: '🔒', text: 'Prender o nosso cadeado com as iniciais B & V', place: 'fonte-amor' },
   { id: 'moldura-coracao', emoji: '💦', text: 'Foto juntinhos na moldura de coração da Ducha de Prata', place: 'ducha' },
-  { id: 'brinde-fondue', emoji: '🫕', text: 'Brindar com um morango no fondue de chocolate', place: 'fondue' },
+  { id: 'maos-dadas', emoji: '💞', text: 'Atravessar de mãos dadas a passarela de cadeados do Romantik Dalen', place: 'romantik' },
   { id: 'cara-de-susto', emoji: '👻', text: 'Foto com cara de susto na saída da Casa ou do Castelo do Terror', place: 'casa-terror' },
   { id: 'celebridade', emoji: '🗿', text: 'Imitar a pose de uma celebridade no Museu de Cera', place: 'museu-cera' },
   { id: 'fugindo-dino', emoji: '🦴', text: 'Foto fugindo de um dinossauro', place: 'terra-dinos' },
