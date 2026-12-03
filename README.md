@@ -1,4 +1,4 @@
-# Nosso roteiro · Campos do Jordão
+# Bia & Victor · Campos do Jordão
 
 PWA para escolher os passeios da viagem: marcar 👍 quero / 🤔 talvez / 👎 não, colocar na ordem preferida, ver fotos, horário e **o que fica perto** de cada lugar. Dá para compartilhar a lista final.
 

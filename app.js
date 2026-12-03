@@ -8,13 +8,13 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const STATUS = {
-    yes: { label: 'Quero ir', short: '👍 Quero', tag: 'Quero ir' },
+    yes: { label: 'Quero ir', short: '❤️ Quero', tag: 'Quero ir ❤️' },
     maybe: { label: 'Talvez', short: '🤔 Talvez', tag: 'Talvez' },
     no: { label: 'Não quero', short: '👎 Não', tag: 'Não quero' }
   };
   const FILTERS = [
     { id: 'all', label: 'Todos' },
-    { id: 'yes', label: '👍 Quero ir' },
+    { id: 'yes', label: '❤️ Quero ir' },
     { id: 'maybe', label: '🤔 Talvez' },
     { id: 'none', label: 'Sem resposta' },
     { id: 'no', label: '👎 Não quero' }
@@ -82,8 +82,8 @@
       <div class="stat"><b>${c.maybe}</b><span>talvez</span></div>
       <div class="stat"><b>${pending}</b><span>sem resposta</span></div>
       <p class="total">${pending
-        ? 'Toque em 👍, 🤔 ou 👎 em cada lugar para montar o roteiro.'
-        : 'Tudo respondido! Toque em ↗ para mandar sua lista. 💌'}</p>`;
+        ? 'Bia, toque em ❤️, 🤔 ou 👎 em cada lugar para montar o nosso roteiro.'
+        : 'Tudo escolhido! Toque em 💌 para mandar a lista pro Victor.'}</p>`;
   }
 
   // ---------- filtros ----------
@@ -147,19 +147,33 @@
       if (groupKey && p[groupKey] !== last) { last = p[groupKey]; html += `<h3 class="group-title">${esc(last)}</h3>`; }
       html += cardHTML(p, i, list);
     });
-    $('#list').innerHTML = html || `<div class="empty"><b>🍂</b>Nada por aqui ainda.</div>`;
+    $('#list').innerHTML = html || `<div class="empty"><b>♥</b>Nada por aqui ainda.</div>`;
     $('#hint').textContent = state.sort === 'mine' && list.length > 1
       ? 'Use ▲ ▼ para colocar na ordem que você prefere. Toque no lugar para ver fotos e o que tem perto.'
       : 'Toque no lugar para ver fotos, detalhes e o que tem perto.';
   }
   function renderAll() { renderSummary(); renderFilters(); renderList(); }
 
-  function setVote(id, v) {
+  function burst(el) {
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < 7; i++) {
+      const h = document.createElement('span');
+      h.className = 'burst'; h.textContent = ['❤️', '💖', '💕', '💗'][i % 4];
+      h.style.left = (r.left + r.width / 2 - 10 + (Math.random() * 30 - 15)) + 'px';
+      h.style.top = (r.top - 4) + 'px';
+      h.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px');
+      h.style.animationDelay = (i * 45) + 'ms';
+      document.body.appendChild(h); setTimeout(() => h.remove(), 1400);
+    }
+  }
+  function setVote(id, v, el) {
     state.status[id] = state.status[id] === v ? undefined : v;
     if (!state.status[id]) delete state.status[id];
+    if (state.status[id] === 'yes') burst(el);
     save(); renderAll();
     if (!$('#sheet').hidden) renderDetail(id, true);
-    if (state.status[id]) toast(`${byId[id].name}: ${STATUS[v].label.toLowerCase()}`);
+    if (state.status[id]) toast(v === 'yes' ? `${byId[id].name}: vamos juntos! ❤️` : `${byId[id].name}: ${STATUS[v].label.toLowerCase()}`);
   }
   function move(id, dir) {
     // move entre os itens visíveis, respeitando o filtro atual
@@ -251,10 +265,10 @@
     if (id && byId[id]) {
       renderDetail(id);
       sheet.hidden = false; document.body.style.overflow = 'hidden';
-      document.title = byId[id].name + ' · Nosso roteiro';
+      document.title = byId[id].name + ' · Bia & Victor';
     } else {
       sheet.hidden = true; document.body.style.overflow = ''; closeViewer();
-      document.title = 'Nosso roteiro · Campos do Jordão';
+      document.title = 'Bia & Victor · Campos do Jordão';
     }
   }
   function open(id) {
@@ -279,12 +293,12 @@
     const ord = id => state.order.indexOf(id);
     const pick = s => PLACES.filter(p => state.status[p.id] === s).sort((a, b) => ord(a.id) - ord(b.id));
     const yes = pick('yes'), maybe = pick('maybe');
-    if (!yes.length && !maybe.length) { toast('Escolha alguns lugares primeiro 😉'); return; }
-    let text = '🏔️ Meu roteiro em Campos do Jordão\n';
-    if (yes.length) text += '\n👍 Quero ir:\n' + yes.map((p, i) => `${i + 1}. ${p.emoji} ${p.name}${state.notes[p.id] ? ' — ' + state.notes[p.id].trim() : ''}`).join('\n') + '\n';
+    if (!yes.length && !maybe.length) { toast('Escolhe alguns lugares primeiro 😘'); return; }
+    let text = '💌 Roteiro da Bia & do Victor em Campos do Jordão\n';
+    if (yes.length) text += '\n❤️ Quero ir:\n' + yes.map((p, i) => `${i + 1}. ${p.emoji} ${p.name}${state.notes[p.id] ? ' — ' + state.notes[p.id].trim() : ''}`).join('\n') + '\n';
     if (maybe.length) text += '\n🤔 Talvez:\n' + maybe.map(p => `• ${p.emoji} ${p.name}`).join('\n') + '\n';
     try {
-      if (navigator.share) { await navigator.share({ title: 'Nosso roteiro', text }); return; }
+      if (navigator.share) { await navigator.share({ title: 'Bia & Victor em Campos', text }); return; }
       await navigator.clipboard.writeText(text); toast('Lista copiada ✓');
     } catch (e) {
       if (e && e.name === 'AbortError') return;
@@ -295,7 +309,7 @@
   // ---------- eventos ----------
   document.addEventListener('click', e => {
     const t = e.target.closest('button, a'); if (!t) return;
-    if (t.dataset.vote) { e.stopPropagation(); setVote(t.dataset.id, t.dataset.vote); return; }
+    if (t.dataset.vote) { e.stopPropagation(); setVote(t.dataset.id, t.dataset.vote, t); return; }
     if (t.dataset.move) { move(t.dataset.id, +t.dataset.move); return; }
     if (t.dataset.open) { open(t.dataset.open); return; }
     if (t.hasAttribute('data-close')) { close(); return; }
@@ -308,7 +322,7 @@
   $('#resetBtn').addEventListener('click', () => {
     if (!confirm('Apagar todas as escolhas, a ordem e as anotações?')) return;
     state = { order: PLACES.map(p => p.id), status: {}, notes: {}, filter: 'all', sort: 'mine' };
-    save(); renderAll(); toast('Tudo zerado');
+    save(); renderAll(); toast('Tudo zerado, vamos de novo 💕');
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
@@ -316,6 +330,23 @@
   });
   window.addEventListener('hashchange', route);
 
+  function together() {
+    const start = new Date(2026, 11, 3), end = new Date(2026, 11, 6);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const day = 864e5;
+    let msg;
+    if (today < start) { const n = Math.round((start - today) / day); msg = n === 1 ? 'falta 1 dia pra nossa viagem 💕' : `faltam ${n} dias pra nossa viagem 💕`; }
+    else if (today <= end) { const n = Math.round((today - start) / day) + 1; msg = n === 4 ? 'último dia juntinhos na serra 💕' : `dia ${n} de 4 juntinhos na serra 💕`; }
+    else msg = 'foi lindo demais 💕';
+    $('#together').textContent = msg;
+    const f = $('#floaters');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      f.innerHTML = Array.from({ length: 10 }, (_, i) =>
+        `<i style="left:${5 + i * 9.5}%;font-size:${12 + (i % 4) * 5}px;animation-delay:${(i * 0.9).toFixed(1)}s;animation-duration:${8 + (i % 3) * 2}s">♥</i>`).join('');
+    }
+  }
+
+  together();
   renderAll();
   route();
 
